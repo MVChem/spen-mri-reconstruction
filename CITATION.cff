@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Diffusion-Regularized Inversion with Phase Calibration for SPEN MRI"
+type: software
+authors:
+  - given-names: Hongkang
+    family-names: Chu
+  - given-names: Xinjie
+    family-names: Liu
+  - given-names: Gang
+    family-names: Chen
+  - given-names: Chaoyang
+    family-names: Liu
+  - given-names: Lucio
+    family-names: Frydman
+  - given-names: Qingjia
+    family-names: Bao
+version: 0.1.0
+repository-code: "https://github.com/MVChem/spen-mri-reconstruction"
