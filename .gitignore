@@ -4,3 +4,11 @@ checkpoints/
 inputs/
 outputs/
 results/
+/training_data/
+/pretraining/
+/pretraining.json
+/checkpoints.json
+/cases.csv
+/runs/
+.pytest_cache/
+.ruff_cache/

@@ -2,21 +2,75 @@
   {
     "repo_id": "txz32102/spen-mri-diffusion-priors",
     "repo_type": "model",
-    "revision": "2c3540043675ee6221dda7e3847cb86dfe59efbd",
+    "revision": "6e78be85eb486a78c4843d647fb4aa7021b53ec9",
+    "prefix": "",
     "files": {
-      "checkpoints/simulation.safetensors": "9150733175f9503fdacdcb23f68befc34b51174eccbec35af932ad55ce088a2f"
+      "checkpoints/phantom.safetensors": "54025cdd11819a7c01e74959be313fd508297dbc7d139309b58002f29a9dcaab",
+      "checkpoints/rodent.safetensors": "370135cbfd9e3aef41db12dbd883666fae110182ce1408536657249562c71e06",
+      "checkpoints/simulation.safetensors": "9150733175f9503fdacdcb23f68befc34b51174eccbec35af932ad55ce088a2f",
+      "checkpoints.json": "5bb9afdae27653d05e5adb8b4c7d65184d5e5c21d1f4349eb030832c33f08cdb",
+      "pretraining/rat_ddp.safetensors": "c18f88ad19f9c8cbe2274f22ab0296316100a56c66c704674b6a097d5afac5ac",
+      "pretraining/rat_single.safetensors": "45debe89fdb10148974b8e88951f245f8e41735025d3847989497026137fc339",
+      "pretraining.json": "469c9a14ac4f9373f1cb1027471de4bbe4eb218ad8ea2e4594b11b4cb47692a7"
     }
   },
   {
     "repo_id": "txz32102/spen-mri-simulation",
     "repo_type": "dataset",
-    "revision": "28738e7a5d6e3d841e9d82007078a2137850f60f",
+    "revision": "aa2fc7c5406523f7e82dbc18060ab0e059eb25d9",
+    "prefix": "",
     "files": {
       "inputs/manifest.json": "66a4590c7b94ec78e91b8ad2c5d8b69da9380f51ef35459bddcac45c9a9a2efa",
       "inputs/simulation.npz": "9717b7d65bbe7806a1c5080ef5fc6ee8b31fe9db326b8cca143225b170d4ac90",
       "results/metrics.csv": "828687f87339ba0bd2fd3e89b8375cefbb02617bda63ee0672cb64a40fb3b873",
       "results/reconstructions.npz": "c06b4d4480aefe58e5564f8e52b89fa77dae5e0887dba48d562b33516239a493",
       "results/summary.json": "775bc2d6a400c4d1f2a6b4fff2cd4537960f0aeb887b04713af2d258d1647b78"
+    }
+  },
+  {
+    "repo_id": "txz32102/spen-mri-acquired",
+    "repo_type": "dataset",
+    "revision": "273d5dc9f811b0c0c00ad49a9460a7ace1f97034",
+    "prefix": "",
+    "files": {
+      "cases.csv": "6600c377ab61154561d646d9f96f06836ccd6e495b3eced4825e514739a59a0d",
+      "inputs/acquired.json": "66bddcd3d6cbe89dc93847ce810001e9b4fcb02fb8b63af10d97c9073dbee955",
+      "inputs/phantom_00.npz": "7f4dae467afefd1dd3597ef723ec68f1a1d5fe2be17d520f8d1598cfe7b46471",
+      "inputs/phantom_01.npz": "acd621448ec1d65029bad2c5b315ebd7a74b82d5f5d3e53c017af6df71b85cd1",
+      "inputs/phantom_02.npz": "ddfd87bc18ac245152526da302fb752fece3189338e16989374929e0fc14134e",
+      "inputs/phantom_03.npz": "30f094dae36758599449aa44db051177cb3923ee1047defbfad175c43055ee33",
+      "inputs/rodent_00.npz": "495356dc0b2d81782f33057db4ca9e7d66bbe4637fa3553e5642cb36adff5876",
+      "inputs/rodent_01.npz": "bcd9392be80f78165011c5c7e9b87e55dd50ad3485a9c3e7d408f738065860db",
+      "inputs/rodent_02.npz": "7390c8d96028bea660a181a8766cd386476677747c7ef3199059ef1f5848b7b8",
+      "inputs/rodent_03.npz": "261bd1313119ffa61826bc188ff3cbb2f2149d8eda10b68b75629696a41d4390",
+      "inputs/rodent_04.npz": "a597e06eb3fc7ce6d0ff3062f3510c0ef8ec8183303ddf9b0fae96f7c5b196bf",
+      "inputs/rodent_05.npz": "4df14cd62134141f94fdaa61056b0d59a72202eea72252f43f6404075b685a2b",
+      "inputs/rodent_06.npz": "bfc9f142b6aa849bbfcc0779ec7d896f971ad4232ca744bf8101b29b3c1e9695",
+      "results/acquired.npz": "588e554078a18da6c1379f49d40c45407cf38e28939de88023930615c8a3643b",
+      "results/figure4_data.npz": "e7df84b87cde28451d0361f31ae4b34952ee71b15d76e2834a0685082a419b0d",
+      "results/rodent_comparisons.npz": "b9a4c454a3eed0dc519f77931da7f282a4b2b7276d9fbeeabe0789c4c174471a"
+    }
+  },
+  {
+    "repo_id": "txz32102/spen-mri-training",
+    "repo_type": "dataset",
+    "revision": "06ac7c0fe130f27996713c94bf51f6b2734f7ab7",
+    "prefix": "training_data",
+    "files": {
+      "overview.csv": "d0043d5df816231916d1e26b546a579ec9e6db3be53b1dac9fe26a90ac70244f",
+      "phantom/manifest.json": "9fa5d12dc2c965f2b1ce178d58fc74fcc14feca5cd470c40d673f95650c9f523",
+      "phantom/test.npy": "659879bd932799c7ed06a065ff7cfed4f3f8cf8c23297528f877787338f800cb",
+      "phantom/test_records.jsonl": "3f740a468af6e44e0f6eea1aa7aa12b23501a79ca16cefb48c6e3ac68999ceb2",
+      "phantom/train.npy": "03aca119ca13bf74b241727b839511e5c95dfc2443c6d76f639c2a427e39332f",
+      "phantom/train_records.jsonl": "7c01faad82f3198329f0a922791a1e53e6da78835bf6cca8c0342f232cddc5c2",
+      "phantom/val.npy": "299516bfd9519942b2f45e7ea0a25b29dd9fd6e2b82bcc74e3bb2709698494d9",
+      "phantom/val_records.jsonl": "505b51c62c99ad937dc477bfd50af3e5cff7fd3d7da7b7634eff8821420d8643",
+      "rodent/legacy_crops.npz": "2da9ea8e22878f1917e113092197a3d5ebbe7526e9fdd01d13cbcb6dc2f1d998",
+      "rodent/manifest.json": "12431f8f2f97bfea496f942e1f0008e8d6d12f5001da202c421c6620f1717e6c",
+      "rodent/sources.json": "bb22f0fd8bbb480970a9f5dc4dbbfa550af37ab297d5e9c43a648cd33bf48134",
+      "rodent/test.npy": "4446b0490197c30d3cba5954b4ccc32df7e1ca9f850d6d3ddbec85afd0210716",
+      "rodent/train.npy": "70a0e3587bb17de0edaecde574ef39700fe8410565213e7b0ae0626ad9aeb780",
+      "rodent/val.npy": "0a917421302223796bd07e473e7d5658b68f8deac0e2b24cedc8144aecc5adb3"
     }
   }
 ]

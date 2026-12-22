@@ -1,0 +1,5 @@
+# Rebuild the released arrays with Python 3.12 in a separate environment.
+numpy==1.26.4
+scipy==1.17.1
+nibabel==5.4.2
+Pillow==12.2.0

@@ -1,6 +1,26 @@
 # Paper figure and fMRI analysis scripts
 
-Scripts behind Figs. 4, 6 and 7 and supplementary Fig. S1 of the SPEN reconstruction paper. This folder holds code without data. Acquired phantom and olfactory-bulb fMRI data, masks, event timings, intermediate arrays and figure outputs are not included, so the fMRI scripts do not run from this repository alone.
+This folder contains scripts for Figs. 4, 6 and 7 and supplementary Fig. S1.
+The [acquired data release](https://huggingface.co/datasets/txz32102/spen-mri-acquired)
+provides the Figure 4 inputs and the rodent comparison arrays. The olfactory
+fMRI source series, masks, event timings and intermediate arrays are outside
+this release. The fMRI scripts require those additional inputs.
+
+## Reproduce Figure 4
+
+Run from the repository root after [setup](../README.md#reproduce-the-benchmark).
+
+```sh
+python -m pip install matplotlib
+python fetch_artifacts.py --group acquired
+python paper_figures/fig4_acquired_phantom/code/make_fig4.py --data results/figure4_data.npz --out outputs/figure4
+```
+
+The script writes PDF, PNG and JSON files. Add `--tikhonov` to draw the
+archived Tikhonov comparison as an extra row. The acquired download also
+contains `results/rodent_comparisons.npz`, with display arrays for seven frames.
+
+## Script index
 
 | Folder | Contents |
 |---|---|
@@ -15,7 +35,7 @@ Scripts behind Figs. 4, 6 and 7 and supplementary Fig. S1 of the SPEN reconstruc
 
 ## Configuration
 
-Paths come from environment variables:
+The fMRI scripts read the following environment variables.
 
 - `SPEN_CODE`: root of this repository (default `.`)
 - `SPEN_DATA`: data and output root (default `spen_data`), holding `ob_fmri/`, `figure_data/`, `hf_cache/` and `logs/`

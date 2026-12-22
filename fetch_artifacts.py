@@ -1,19 +1,26 @@
-"""Download and check the files needed to reproduce the simulation benchmark."""
+"""Download pinned SPEN MRI assets anonymously and verify SHA-256 digests."""
 
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from huggingface_hub import hf_hub_download
 
 ROOT = Path(__file__).resolve().parent
-
-
-def repositories():
-    return json.loads((ROOT / "artifacts.json").read_text())
+GROUPS = (
+    "simulation",
+    "acquired",
+    "reconstruction",
+    "weights",
+    "pretraining",
+    "rodent-training",
+    "phantom-training",
+    "training",
+    "all",
+)
 
 
 def sha256(path):
@@ -21,46 +28,85 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def registry():
+    entries = {}
+    for repo in json.loads((ROOT / "artifacts.json").read_text()):
+        for filename, digest in repo["files"].items():
+            path = (Path(repo["prefix"]) / filename).as_posix()
+            if path in entries:
+                raise ValueError(f"Duplicate destination {path}")
+            entries[path] = (repo, filename, digest)
+    return entries
+
+
+def in_group(group, path, repo):
+    if group == "all":
+        return True
+    if path.startswith("training_data/"):
+        return group == "training" or (
+            group in ("rodent-training", "phantom-training")
+            and path.startswith("training_data/" + group.split("-")[0] + "/")
+        )
+    if repo["repo_type"] == "model":
+        if path.startswith("pretraining"):
+            return group == "pretraining"
+        if group in ("weights", "reconstruction"):
+            return True
+        if group == "simulation":
+            return path == "checkpoints/simulation.safetensors"
+        if group == "acquired":
+            return path in ("checkpoints/rodent.safetensors", "checkpoints/phantom.safetensors")
+        return False
+    return group == "reconstruction" or repo["repo_id"].endswith("-" + group)
+
+
+def group_files(group):
+    if group not in GROUPS:
+        raise ValueError(f"Unknown group {group}")
+    return [path for path, (repo, _, _) in registry().items() if in_group(group, path, repo)]
+
+
 def verify_artifacts(*names):
-    checksums = {
-        name: checksum
-        for repo in repositories()
-        for name, checksum in repo["files"].items()
-    }
-    for name in names or checksums:
+    entries = registry()
+    for name in names or group_files("simulation"):
         path = ROOT / name
         if not path.is_file():
-            raise FileNotFoundError(f"Missing {name}. Run python fetch_artifacts.py.")
-        if sha256(path) != checksums[name]:
-            raise ValueError(f"Checksum mismatch for {name}. Run python fetch_artifacts.py.")
+            raise FileNotFoundError(
+                f"Missing {name}. Fetch the corresponding group with fetch_artifacts.py."
+            )
+        if sha256(path) != entries[name][2]:
+            raise ValueError(f"Checksum mismatch for {name}")
 
 
-def fetch():
-    for repo in repositories():
-        for name, checksum in repo["files"].items():
-            destination = ROOT / name
-            if destination.is_file() and sha256(destination) == checksum:
-                continue
-            cached = Path(hf_hub_download(
+def fetch(group):
+    names = group_files(group)
+    entries = registry()
+    for name in names:
+        repo, filename, digest = entries[name]
+        destination = ROOT / name
+        if destination.is_file() and sha256(destination) == digest:
+            continue
+        print(f"Fetching {name}", flush=True)
+        cached = Path(
+            hf_hub_download(
                 repo_id=repo["repo_id"],
                 repo_type=repo["repo_type"],
                 revision=repo["revision"],
-                filename=name,
+                filename=filename,
                 token=False,
-            ))
-            if sha256(cached) != checksum:
-                raise ValueError(f"Checksum mismatch for the Hub file {name}")
-
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            with TemporaryDirectory(dir=destination.parent) as directory:
-                temporary = Path(directory) / destination.name
-                shutil.copyfile(cached, temporary)
-                temporary.replace(destination)
-            print(f"Downloaded {name}")
-    verify_artifacts()
-    print("All benchmark files verified.")
+            )
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=destination.parent) as directory:
+            temporary = Path(directory) / destination.name
+            shutil.copyfile(cached, temporary)
+            if sha256(temporary) != digest:
+                raise ValueError(f"Checksum mismatch for downloaded {name}")
+            temporary.replace(destination)
+    print(f"Verified {len(names)} files for {group}.")
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    fetch()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--group", choices=GROUPS, default="simulation")
+    fetch(parser.parse_args().group)
