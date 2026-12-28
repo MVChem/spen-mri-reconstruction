@@ -85,9 +85,21 @@ def main():
         type=Path,
         help="Override the released checkpoint with a trained SafeTensors prior for a single cohort",
     )
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        help="Cases written by simulation.generate. Combine with a case ID or --case all",
+    )
     args = parser.parse_args()
     selected = []
-    if args.case in ("both", "all") or args.case.startswith("simulation_"):
+    if args.manifest:
+        manifests = []
+        config = json.loads(args.manifest.read_text())
+        for case in config["cases"]:
+            case["input"] = str((args.manifest.parent / case["input"]).resolve())
+            if args.case in ("all", case["id"]):
+                selected.append((case, config))
+    elif args.case in ("both", "all") or args.case.startswith("simulation_"):
         manifests = ["inputs/manifest.json"]
     elif args.case == "acquired" or args.case.startswith(("rodent_", "phantom_")):
         manifests = ["inputs/acquired.json"]
@@ -105,7 +117,9 @@ def main():
         parser.error("Unknown case: " + args.case)
     if args.prior and len({case["cohort"] for case, _ in selected}) != 1:
         parser.error("--prior requires a single cohort")
-    keys = ("input",) if args.prior else ("input", "checkpoint")
+    keys = [] if args.manifest else ["input"]
+    if not args.prior:
+        keys.append("checkpoint")
     verify_artifacts(*dict.fromkeys(case[k] for case, _ in selected for k in keys))
     args.out.mkdir(parents=True, exist_ok=True)
     for case, config in selected:

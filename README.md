@@ -5,6 +5,7 @@ estimate phase from the observations and train the magnitude diffusion priors.
 This release covers **30 simulations and 11 lab acquisitions**.
 
 [Quickstart](#reproduce-the-benchmark) · [Acquired data](#reconstruct-acquired-data) ·
+[Simulation](#simulate-spen-data) ·
 [Training](#train-the-priors) · [Data preparation](data_preparation/README.md) ·
 [Paper figures](paper_figures/README.md) · [MIT license](LICENSE)
 
@@ -47,7 +48,7 @@ Use Python 3.11 or later. The reference run used Python 3.12.9, PyTorch
 For reconstruction and training use CUDA-enabled PyTorch with BF16 support.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/MVChem/spen-mri-reconstruction.git
+git clone --branch v0.3.0 https://github.com/MVChem/spen-mri-reconstruction.git
 cd spen-mri-reconstruction
 python -m pip install -r requirements.txt
 python fetch_artifacts.py
@@ -59,7 +60,8 @@ python verify.py --outputs outputs/example
 The default download is 69 MB. The first verification recomputes the scores
 from the archived reconstructions. The second compares your new magnitude
 image to its archived counterpart. Use `--case all` for the 30 simulations.
-Choose a fresh output directory for each run.
+Choose a fresh output directory for each run. GPU models and library versions
+change the result slightly. The check accepts a relative difference up to 2%.
 
 | Metric | Mean ± sample standard deviation |
 | --- | ---: |
@@ -104,7 +106,23 @@ and runs 60 sampling steps with a frozen prior. The reference images are
 used only for evaluation. Each output NPZ contains the native magnitude
 (`diffusion`), the paper view (`display`), `final_phase` and `field_residual`.
 The adjacent JSON records calibration and refinement. The verifier checks
-the supplied NPZ files at an absolute magnitude tolerance of 1e-4.
+the supplied NPZ files at a relative L2 tolerance of 2% for simulations and 10%
+for acquired frames, whose phase fit varies more between GPU models. On an RTX
+PRO 6000, ten acquired frames differed by at most 1.4% and `rodent_06` by 5.1%.
+Set `--tolerance` for a stricter check on matching hardware.
+
+## Simulate SPEN data
+
+The [simulation guide](simulation/README.md) explains the forward model and
+how the benchmark was made from the rodent test images. To simulate, reconstruct
+and score your own magnitude images, run
+
+```sh
+python fetch_artifacts.py --group simulation
+python -m simulation.generate --images my_images.npy --out runs/my_simulation
+python reconstruct.py --manifest runs/my_simulation/manifest.json --case all --out outputs/my_simulation
+python -m simulation.score --simulation runs/my_simulation --outputs outputs/my_simulation
+```
 
 ## Train the priors
 
@@ -118,11 +136,11 @@ in the held-out test partition.
 python fetch_artifacts.py --group training
 python fetch_artifacts.py --group pretraining
 python -m training.verify_data
-python -m training.train --stage simulation --stop-after 2 --out runs/smoke
+python -m training.train --stage simulation --stop-after 200 --out runs/smoke
 ```
 
-[Training instructions](training/README.md) cover full runs, training from
-scratch, four-GPU training, resuming and using your own prior. To regenerate
+The [training guide](training/README.md) goes step by step through setup, a
+short test, full runs, expected losses, resuming and using your own prior. To regenerate
 the data, see [rodent preprocessing and phantom replay](data_preparation/README.md).
 
 ## Paper figures

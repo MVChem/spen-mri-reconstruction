@@ -17,14 +17,15 @@
   {
     "repo_id": "txz32102/spen-mri-simulation",
     "repo_type": "dataset",
-    "revision": "aa2fc7c5406523f7e82dbc18060ab0e059eb25d9",
+    "revision": "f23a35bc6d25d333f82ced69f5a2b3ef7875474d",
     "prefix": "",
     "files": {
       "inputs/manifest.json": "66a4590c7b94ec78e91b8ad2c5d8b69da9380f51ef35459bddcac45c9a9a2efa",
       "inputs/simulation.npz": "9717b7d65bbe7806a1c5080ef5fc6ee8b31fe9db326b8cca143225b170d4ac90",
       "results/metrics.csv": "828687f87339ba0bd2fd3e89b8375cefbb02617bda63ee0672cb64a40fb3b873",
       "results/reconstructions.npz": "c06b4d4480aefe58e5564f8e52b89fa77dae5e0887dba48d562b33516239a493",
-      "results/summary.json": "775bc2d6a400c4d1f2a6b4fff2cd4537960f0aeb887b04713af2d258d1647b78"
+      "results/summary.json": "775bc2d6a400c4d1f2a6b4fff2cd4537960f0aeb887b04713af2d258d1647b78",
+      "inputs/forward_model.npz": "1582a09d198c4ab2e2b042a89026548069c85d34eed96fbfe1b2bd17de0ee1ff"
     }
   },
   {

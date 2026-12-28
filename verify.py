@@ -106,6 +106,11 @@ def main():
     parser.add_argument(
         "--outputs", type=Path, help="Compare supplied NPZ files with released magnitudes"
     )
+    parser.add_argument(
+        "--tolerance",
+        type=float,
+        help="Largest relative L2 difference. Defaults to 0.02 for simulations and 0.1 for acquired",
+    )
     args = parser.parse_args()
     verify_artifacts(*group_files(args.group))
     results = {}
@@ -125,9 +130,12 @@ def main():
                 actual = data["diffusion"]
                 if actual.shape != expected.shape:
                     raise ValueError(f"Unexpected image dimensions for {path.stem}")
-                np.testing.assert_allclose(actual, expected, atol=1e-4, rtol=0)
-                error = float(np.max(np.abs(actual - expected)))
-            print(f"{path.stem}: maximum absolute difference {error:.3g}")
+                error = float(np.linalg.norm(actual - expected) / np.linalg.norm(expected))
+                default = 0.02 if path.stem.startswith("simulation") else 0.1
+                if not error <= (args.tolerance or default):
+                    raise ValueError(f"{path.stem} differs from the archive by {error:.3g}")
+                peak = float(np.max(np.abs(actual - expected)))
+            print(f"{path.stem}: relative difference {error:.2g}, maximum {peak:.2g}")
 
 
 if __name__ == "__main__":
